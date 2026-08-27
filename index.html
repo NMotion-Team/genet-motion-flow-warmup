@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A focused learning path for optical flow, action flow, robot kinematics, flow matching, MoT, and robot learning in GenET." />
+    <meta property="og:title" content="GenET Motion-Flow Warmup" />
+    <meta property="og:description" content="从像素运动到可执行机器人动作：一条面向 GenET 的 20–25 小时学习路径。" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>GenET Motion-Flow Warmup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="GenET Motion-Flow Warmup 首页">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GenET <strong>Motion-Flow</strong></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#architecture">架构</a>
+        <a href="#curriculum">课程</a>
+        <a href="#glossary">术语</a>
+        <a href="#papers">论文</a>
+        <a class="nav-github" href="https://github.com/NMotion-Team/genet-motion-flow-warmup">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> GenET Learning Lab · 2026</p>
+          <h1>从像素运动，<br />到可执行机器人动作。</h1>
+          <p class="hero-lede">
+            一条为 GenET 量身整理的学习路线：把 optical flow、URDF、flow matching、MoT 与 robot policy 串成一条完整的因果链。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#curriculum">开始学习</a>
+            <a class="button button-secondary" href="#architecture">先看全景图</a>
+          </div>
+        </div>
+
+        <div class="hero-console" aria-label="学习目标摘要">
+          <div class="console-topbar">
+            <span></span><span></span><span></span>
+            <code>learning_target.yaml</code>
+          </div>
+          <pre><code><span class="code-key">input</span>:
+  source_task
+  target_identity
+  target_state
+
+<span class="code-key">plan</span>:
+  predict_target_flow
+
+<span class="code-key">generate</span>:
+  target_video
+  target_action
+
+<span class="code-ok">status: ready_to_learn</span></code></pre>
+        </div>
+
+        <div class="hero-metrics" aria-label="课程统计">
+          <div><strong>20–25h</strong><span>Focused study</span></div>
+          <div><strong>6</strong><span>Learning modules</span></div>
+          <div><strong>11 days</strong><span>Minimum path</span></div>
+        </div>
+      </section>
+
+      <section class="section architecture-section" id="architecture">
+        <div class="section-heading">
+          <p class="section-index">01 / ARCHITECTURE</p>
+          <h2>先预测运动计划，再生成视频和动作</h2>
+          <p>Transfer 时看不到 Target future。Target GT flow 只能用于训练监督；推理必须走 predicted-flow 路径。</p>
+        </div>
+
+        <div class="architecture-frame">
+          <pre class="mermaid">
+flowchart LR
+  S[Source Video / Action] --> P[Motion Planning MoT]
+  R[Target Reference / ID / State] --> P
+  P --> F[Predicted Target Flow]
+  F --> C[flow2llm · Clean Context]
+  C --> G[Video–Action Generation MoT]
+  R --> G
+  G --> V[Target Video]
+  G --> A[Per-Embodiment Action Head]
+  A --> X[Executable Action]
+  T[Target GT Video · Training Only] -. Flow Supervision .-> P
+          </pre>
+        </div>
+
+        <div class="principles-grid">
+          <article>
+            <span class="principle-number">A</span>
+            <h3>Flow 是显式计划</h3>
+            <p>同一次并行预测只会得到第三个输出；两阶段采样后，clean flow 才是真正的 context。</p>
+          </article>
+          <article>
+            <span class="principle-number">B</span>
+            <h3>URDF 与 Flow 互补</h3>
+            <p>URDF 提供可执行的几何 grounding，Flow 提供跨本体、跨视频数据的统一模型接口。</p>
+          </article>
+          <article>
+            <span class="principle-number">C</span>
+            <h3>Action Head 仍然必要</h3>
+            <p>视觉运动不包含关节单位、顺序和安全约束，最终动作仍需 embodiment-specific schema。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section curriculum-section" id="curriculum">
+        <div class="section-heading curriculum-heading">
+          <div>
+            <p class="section-index">02 / CURRICULUM</p>
+            <h2>六个模块，按依赖顺序完成</h2>
+          </div>
+          <div class="progress-panel" aria-live="polite">
+            <span><strong id="completedCount">0</strong> / 6 modules</span>
+            <div class="progress-track" aria-hidden="true"><div id="progressBar"></div></div>
+          </div>
+        </div>
+
+        <div class="module-list">
+          <article class="module" data-module="vision">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 Vision Motion 为已完成"><span>✓</span></button>
+            <div class="module-id">01</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Vision Motion</h3><span>5 hours</span></div>
+              <p>Camera model、feature tracking、optical/scene flow、camera-motion compensation。</p>
+              <ul class="topic-list"><li>Intrinsics / extrinsics</li><li>CoTracker and visibility</li><li>Dense vs sparse motion</li></ul>
+              <div class="resource-links">
+                <a href="https://web.stanford.edu/class/cs231a/course_notes.html">CS231A Notes ↗</a>
+                <a href="https://arxiv.org/abs/2410.11831">CoTracker3 ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="module" data-module="robotics">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 Robot Geometry 为已完成"><span>✓</span></button>
+            <div class="module-id">02</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Robot Geometry & URDF</h3><span>5 hours</span></div>
+              <p>SE(3)、forward kinematics、Jacobian、URDF link/joint tree 与相机投影。</p>
+              <ul class="topic-list"><li>Rigid transforms</li><li>FK / IK / Jacobian</li><li>Joint state → image flow</li></ul>
+              <div class="resource-links">
+                <a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics">Modern Robotics ↗</a>
+                <a href="https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/URDF-Main.html">ROS 2 URDF ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="module" data-module="diffusion">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 Flow Matching 为已完成"><span>✓</span></button>
+            <div class="module-id">03</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Flow Matching & Diffusion</h3><span>6 hours</span></div>
+              <p>Noise-to-data generation、sigma、velocity target、CFG、VAE latent 与 DiT。</p>
+              <ul class="topic-list"><li>Rectified flow</li><li>Clean vs noisy tokens</li><li>Conditional generation</li></ul>
+              <div class="resource-links">
+                <a href="https://diffusion.csail.mit.edu/2026/">MIT 6.S184 ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="module" data-module="mot">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 MoT Foundations 为已完成"><span>✓</span></button>
+            <div class="module-id">04</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Attention, MoE & MoT</h3><span>3–4 hours</span></div>
+              <p>Token、QKV attention、expert routing，以及 motion 作为第三 modality 的接线。</p>
+              <ul class="topic-list"><li>Attention head ≠ output head</li><li>flow2llm / llm2flow</li><li>Two-pass sampling</li></ul>
+              <div class="resource-links">
+                <a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="module" data-module="policy">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 Robot Learning 为已完成"><span>✓</span></button>
+            <div class="module-id">05</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Robot Learning & Policy</h3><span>4 hours</span></div>
+              <p>Behavior cloning、model-based planning、action chunk 与 per-embodiment policy head。</p>
+              <ul class="topic-list"><li>World model vs policy</li><li>Teacher forcing gap</li><li>Executable action schema</li></ul>
+              <div class="resource-links">
+                <a href="https://rail.eecs.berkeley.edu/deeprlcourse-fa19/">Berkeley CS285 ↗</a>
+                <a href="https://arxiv.org/abs/2303.04137">Diffusion Policy ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="module" data-module="papers">
+            <button class="module-check" type="button" aria-pressed="false" aria-label="标记 Paper Synthesis 为已完成"><span>✓</span></button>
+            <div class="module-id">06</div>
+            <div class="module-body">
+              <div class="module-title-row"><h3>Paper Synthesis</h3><span>3 hours</span></div>
+              <p>用同一张表比较 CoTracker3、FOFPred、Hydra-0 与 proposed GenET extension。</p>
+              <ul class="topic-list"><li>Observed vs predicted flow</li><li>Geometry-aware grounding</li><li>Transfer-time causal path</li></ul>
+              <div class="resource-links">
+                <a href="https://arxiv.org/abs/2601.10781">FOFPred ↗</a>
+                <a href="https://arxiv.org/abs/2608.18077">Hydra-0 ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section glossary-section" id="glossary">
+        <div class="section-heading">
+          <p class="section-index">03 / GLOSSARY</p>
+          <h2>先把三个 Flow 分清楚</h2>
+        </div>
+        <div class="flow-comparison">
+          <article class="flow-card flow-optical">
+            <div class="flow-symbol">Δpx</div>
+            <p class="flow-label">视觉测量</p>
+            <h3>Optical Flow</h3>
+            <p>相邻图像之间每个像素的二维位移。描述“画面里发生了什么运动”。</p>
+            <code>frame_t → frame_t+1</code>
+          </article>
+          <article class="flow-card flow-action">
+            <div class="flow-symbol">𝓕</div>
+            <p class="flow-label">控制表示</p>
+            <h3>Action / Motion Flow</h3>
+            <p>未来运动计划，作为世界模型的显式 control/context。描述“接下来应该怎么动”。</p>
+            <code>task → motion plan</code>
+          </article>
+          <article class="flow-card flow-rf">
+            <div class="flow-symbol">dx/dt</div>
+            <p class="flow-label">生成方法</p>
+            <h3>Rectified Flow</h3>
+            <p>让样本从噪声分布连续移动到数据分布的训练方法，与像素运动不是一回事。</p>
+            <code>noise → data</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="section timeline-section">
+        <div class="section-heading">
+          <p class="section-index">04 / 11-DAY PATH</p>
+          <h2>最小可行学习节奏</h2>
+        </div>
+        <ol class="timeline">
+          <li><span>Days 1–2</span><strong>Camera + Tracking + Optical Flow</strong><p>建立图像空间运动的直觉。</p></li>
+          <li><span>Days 3–4</span><strong>SE(3) + FK + URDF</strong><p>学会把关节轨迹投影成 action flow。</p></li>
+          <li><span>Days 5–7</span><strong>Flow Matching + VAE + DiT</strong><p>理解 GenET 的生成目标和条件路径。</p></li>
+          <li><span>Day 8</span><strong>Attention + MoE / MoT</strong><p>设计 motion modality 与 routing。</p></li>
+          <li><span>Days 9–10</span><strong>Behavior Cloning + Policy</strong><p>把 motion plan 解码成可执行动作。</p></li>
+          <li><span>Day 11</span><strong>Paper Synthesis</strong><p>重读论文，完成自己的架构判断。</p></li>
+        </ol>
+      </section>
+
+      <section class="section papers-section" id="papers">
+        <div class="section-heading">
+          <p class="section-index">05 / CORE PAPERS</p>
+          <h2>四篇论文，四个不同角色</h2>
+        </div>
+        <div class="paper-grid">
+          <a href="https://arxiv.org/abs/2410.11831"><span>TRACK</span><strong>CoTracker3</strong><p>从已有视频恢复 point tracks。</p></a>
+          <a href="https://arxiv.org/abs/2601.10781"><span>PREDICT</span><strong>FOFPred</strong><p>从当前图像和语言预测未来 dense flow。</p></a>
+          <a href="https://arxiv.org/abs/2608.18077"><span>CONDITION</span><strong>Hydra-0</strong><p>把 action flow 变成跨本体世界模型接口。</p></a>
+          <a href="https://arxiv.org/abs/2303.04137"><span>ACT</span><strong>Diffusion Policy</strong><p>从视觉和状态生成 action trajectory。</p></a>
+        </div>
+      </section>
+
+      <section class="section finish-section">
+        <p class="section-index">06 / FINISH LINE</p>
+        <h2>你什么时候算 warmup 完成？</h2>
+        <p>当你可以不看图，完整解释下面这条 causal story：</p>
+        <blockquote>
+          训练时由 Target GT video 提取 flow 作为监督；transfer 时由 Source task、Target identity 和 Target state 先预测 Target flow，再把 clean predicted-flow tokens 作为第二阶段 MoT 的 context，最后由 video head 和 per-embodiment action head 分别生成 Target video 与可执行 action。
+        </blockquote>
+        <a class="button button-primary" href="https://github.com/NMotion-Team/genet-motion-flow-warmup/blob/main/PROGRESS.md">打开完整 Checklist</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>GenET Motion-Flow Warmup</span>
+      <span>Built for NeuralMotion · <a href="https://github.com/NMotion-Team/genet-motion-flow-warmup">Source on GitHub</a></span>
+    </footer>
+
+    <script src="app.js"></script>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: dark ? 'dark' : 'neutral',
+        securityLevel: 'strict',
+        flowchart: { curve: 'basis', htmlLabels: true },
+        themeVariables: {
+          fontFamily: 'Manrope, Noto Sans SC, sans-serif',
+          primaryColor: dark ? '#14233c' : '#e8f0ff',
+          primaryTextColor: dark ? '#eef5ff' : '#142033',
+          primaryBorderColor: '#5b8cff',
+          lineColor: dark ? '#89a4cd' : '#5b6d88',
+          secondaryColor: dark ? '#182d2a' : '#e7f7f0',
+          tertiaryColor: dark ? '#2a2115' : '#fff1d6'
+        }
+      });
+    </script>
+  </body>
+</html>
+

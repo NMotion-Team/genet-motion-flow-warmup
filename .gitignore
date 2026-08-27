@@ -1,0 +1,5 @@
+.DS_Store
+docs/
+checksums.sha256
+node_modules/
+tmp/
